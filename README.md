@@ -1,8 +1,31 @@
+![Lys- & Scene-Override logo](assets/logo.png)
+
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg?style=for-the-badge)](https://hacs.xyz/)
+[![CI](https://img.shields.io/github/actions/workflow/status/MRDonnii/lys_override/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/MRDonnii/lys_override/actions/workflows/ci.yml)
+[![GitHub Release](https://img.shields.io/github/v/release/MRDonnii/lys_override?include_prereleases&style=for-the-badge)](https://github.com/MRDonnii/lys_override/releases)
+[![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Integration-18BCF2.svg?style=for-the-badge&logo=home-assistant&logoColor=white)](https://www.home-assistant.io/)
+
 # Lys- & Scene-Override
 
-![Lys- & Scene-Override arkitektur](assets/lys_override_banner.svg)
+**Lys- & Scene-Override** er en rum-baseret Home Assistant-integration (HACS), der løser den klassiske frustration ved automatisk lys: når du selv dæmper lyset eller vælger en hyggescene, holder automatikken automatisk pause i det rum.
 
-En rum-baseret Home Assistant-integration (HACS), der samler **manuel scene-/lys-override**, **dagslysstyring med hysterese** og **ambient-lysprofiler** i én ren konfiguration uden duplikerede YAML-pakker.
+---
+
+## Hvad gør den & hvad bruges den til?
+
+Der findes næsten intet mere irriterende i et smart home end at sætte en hyggelig aftenbelysning — og 30 sekunder senere blænder bevægelsessensoren op på 100 % koldt arbejdslys igen.
+
+- **Respekterer dine manuelle valg:** Opdager automatisk når du ændrer lys via kontakt, app eller stemme, og sætter rummets lysautomatik på pause i en valgfri periode (eller til rummet har været tomt).
+- **Døgnrytme og dagslys:** Tilpasser lysstyrke og farvetemperatur til tidspunkt på døgnet og udendørs lux, så lyset altid føles naturligt.
+- **Fuld kontrol pr. rum:** Slå override til/fra med ét klik eller nulstil et rum direkte fra dashboardet.
+- **Hvem er den til?** Alle der bruger bevægelses- eller presence-styret lys og vil have automatik, som hele familien faktisk elsker at bo med.
+
+## Tilhørende dashboard-kort
+
+Integrationen har sit eget skræddersyede Lovelace-kort i kortpakken **[MRDonnii/ha-smart-home-cards](https://github.com/MRDonnii/ha-smart-home-cards)** (installeres nemt via HACS):
+
+- **Dedikeret kort:** `custom:ha-light-automation-card` — viser live-status, nøgletal og hurtige betjeningsknapper i et gennemført, mobilvenligt design.
+---
 
 ## Funktioner
 
