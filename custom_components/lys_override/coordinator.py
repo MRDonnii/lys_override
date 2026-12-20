@@ -549,21 +549,12 @@ class LysOverrideCoordinator:
             if not room.detect_manual_changes:
                 return
 
-            # Consider it a manual change if initiated by a user (UI/app/voice)
-            # or an external physical dimmer/Hue change (no parent_id and already on or user_id set)
+            # Consider it a manual change ONLY when initiated by an actual user (UI/app/voice).
+            # External bridge/MQTT/Adaptive Lighting updates have parent_id=None and must NOT
+            # falsely pause presence automations; physical wall switches call set_override directly.
             ctx = event.context
             is_user_action = ctx.user_id is not None
-            is_external_scene_change = (
-                ctx.parent_id is None
-                and old_state is not None
-                and old_state.state == STATE_ON
-                and (
-                    old_state.attributes.get("brightness") != new_state.attributes.get("brightness")
-                    or old_state.attributes.get("rgb_color") != new_state.attributes.get("rgb_color")
-                    or old_state.attributes.get("color_temp_kelvin") != new_state.attributes.get("color_temp_kelvin")
-                )
-            )
-            if is_user_action or is_external_scene_change:
+            if is_user_action:
                 state.ambient_active = False
                 state.active_ambient_scene = None
                 if not state.override_active:
