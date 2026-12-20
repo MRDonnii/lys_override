@@ -27,6 +27,7 @@ async def async_setup_entry(
     for room_id in coordinator.rooms:
         entities.append(RoomOverrideBinarySensor(coordinator, room_id))
         entities.append(RoomDaylightBinarySensor(coordinator, room_id))
+        entities.append(RoomDaylightManualBinarySensor(coordinator, room_id))
     async_add_entities(entities)
 
 
@@ -128,6 +129,31 @@ class RoomDaylightBinarySensor(LysOverrideRoomEntity, BinarySensorEntity):
             "sun_elevation": snap.sun_elevation,
             "threshold_on": snap.threshold_on,
             "threshold_off": snap.threshold_off,
-            "daylight_saving_enabled": room.daylight_saving,
+            "daylight_saving_enabled": self.coordinator.states[self.room_id].daylight_saving_enabled,
             "daylight_manual": self.coordinator.states[self.room_id].daylight_manual,
+        }
+
+
+class RoomDaylightManualBinarySensor(LysOverrideRoomEntity, BinarySensorEntity):
+    """Indicates whether lights were manually turned on during daylight in a room."""
+
+    _attr_icon = "mdi:lightbulb-on-outline"
+
+    def __init__(self, coordinator: LysOverrideCoordinator, room_id: str) -> None:
+        super().__init__(coordinator, room_id, "dagslys_manuel", "binary_sensor")
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.states[self.room_id].daylight_manual
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        state = self.coordinator.states[self.room_id]
+        return {
+            "empty_since": (
+                state.daylight_manual_empty_since.isoformat()
+                if state.daylight_manual_empty_since
+                else None
+            ),
+            "daylight_saving_enabled": state.daylight_saving_enabled,
         }

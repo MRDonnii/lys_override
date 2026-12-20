@@ -86,16 +86,19 @@ Integrationen har sit eget skræddersyede Lovelace-kort i kortpakken **[MRDonnii
 | `sensor` | `sensor.lys_override_aktive_overrides` | Antal rum med aktiv override |
 | `sensor` | `sensor.lys_override_aktiv_tilstand` | Husets lystilstand (`daylight`, `normal`, `ambient_evening`, `ambient_night`, `away`, `holiday`) |
 | `switch` | `switch.lys_override_ambient_aktiv` | Master-kontakt for ambient-lys i hele huset |
+| `number` | `number.lys_override_dagslys_graense` | Aktiv grænse for dagslys TIL (5–150 W/m², trin 5) |
 
 ### Entiteter pr. rum (`<rum>` = slug af rumnavn)
 | Platform | Entitet | Beskrivelse |
 | --- | --- | --- |
 | `binary_sensor` | `binary_sensor.lys_override_<rum>_override_aktiv` | Aktiv manuel override (med årsag og udløbstid) |
 | `binary_sensor` | `binary_sensor.lys_override_<rum>_dagslys_aktiv` | Dagslys aktivt for rummet |
+| `binary_sensor` | `binary_sensor.lys_override_<rum>_dagslys_manuel` | Sand når lyset er tændt manuelt i dagslys |
 | `sensor` | `sensor.lys_override_<rum>_override_resterende` | Resterende override-tid i minutter |
 | `sensor` | `sensor.lys_override_<rum>_aktiv_lysprofil` | Aktiv profil (`auto`, `override`, `locked`, `daylight_paused`, `daylight_manual`, `ambient_evening`, `ambient_night`, `inhibited`, `away`) |
 | `switch` | `switch.lys_override_<rum>_las_override` | Lås override permanent (ingen timeout) |
 | `switch` | `switch.lys_override_<rum>_ambient_aktiv` | Ambient-lys aktiveret for rummet |
+| `switch` | `switch.lys_override_<rum>_dagslys_spar` | Dagslys-spar aktiveret for rummet |
 | `button` | `button.lys_override_<rum>_nulstil_override` | Nulstil override og genetablér automatik med det samme |
 
 ---
@@ -122,6 +125,16 @@ action: lys_override.clear_override
 data:
   room: living_room
   restore_lights: true
+```
+
+### `lys_override.set_daylight_manual`
+Markérer eller nulstiller manuel lystænding under dagslys for et rum.
+
+```yaml
+action: lys_override.set_daylight_manual
+data:
+  room_id: living_room
+  active: true
 ```
 
 ---

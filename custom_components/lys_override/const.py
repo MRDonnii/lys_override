@@ -12,6 +12,7 @@ PLATFORMS: list[Platform] = [
     Platform.SENSOR,
     Platform.SWITCH,
     Platform.BUTTON,
+    Platform.NUMBER,
 ]
 
 SIGNAL_UPDATE = f"{DOMAIN}_update"
@@ -21,6 +22,7 @@ STORAGE_VERSION = 1
 # Service names
 SERVICE_SET_OVERRIDE = "set_override"
 SERVICE_CLEAR_OVERRIDE = "clear_override"
+SERVICE_SET_DAYLIGHT_MANUAL = "set_daylight_manual"
 
 # Global config keys
 CONF_LUX_ENTITIES = "lux_entities"

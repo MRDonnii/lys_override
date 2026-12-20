@@ -10,7 +10,13 @@ from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 
-from .const import DOMAIN, PLATFORMS, SERVICE_CLEAR_OVERRIDE, SERVICE_SET_OVERRIDE
+from .const import (
+    DOMAIN,
+    PLATFORMS,
+    SERVICE_CLEAR_OVERRIDE,
+    SERVICE_SET_DAYLIGHT_MANUAL,
+    SERVICE_SET_OVERRIDE,
+)
 from .coordinator import LysOverrideCoordinator
 
 _LOGGER = logging.getLogger(__name__)
@@ -28,6 +34,13 @@ CLEAR_OVERRIDE_SCHEMA = vol.Schema(
     {
         vol.Optional("room"): cv.string,
         vol.Optional("restore_lights", default=True): cv.boolean,
+    }
+)
+
+SET_DAYLIGHT_MANUAL_SCHEMA = vol.Schema(
+    {
+        vol.Required("room_id"): cv.string,
+        vol.Optional("active", default=True): cv.boolean,
     }
 )
 
@@ -54,10 +67,9 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
 
     if not hass.data.get(DOMAIN):
         hass.data.pop(DOMAIN, None)
-        if hass.services.has_service(DOMAIN, SERVICE_SET_OVERRIDE):
-            hass.services.async_remove(DOMAIN, SERVICE_SET_OVERRIDE)
-        if hass.services.has_service(DOMAIN, SERVICE_CLEAR_OVERRIDE):
-            hass.services.async_remove(DOMAIN, SERVICE_CLEAR_OVERRIDE)
+        for svc in (SERVICE_SET_OVERRIDE, SERVICE_CLEAR_OVERRIDE, SERVICE_SET_DAYLIGHT_MANUAL):
+            if hass.services.has_service(DOMAIN, svc):
+                hass.services.async_remove(DOMAIN, svc)
 
     return unload_ok
 
@@ -111,6 +123,17 @@ def _async_register_services(hass: HomeAssistant) -> None:
                 return
         raise HomeAssistantError(f"Unknown room '{room_arg}' in {DOMAIN}")
 
+    async def handle_set_daylight_manual(call: ServiceCall) -> None:
+        room_arg: str = call.data["room_id"]
+        active: bool = call.data.get("active", True)
+
+        for coordinator in _get_coordinators(hass):
+            room_id = coordinator.resolve_room_id(room_arg)
+            if room_id is not None:
+                await coordinator.async_set_daylight_manual(room_id, active=active)
+                return
+        raise HomeAssistantError(f"Unknown room '{room_arg}' in {DOMAIN}")
+
     hass.services.async_register(
         DOMAIN,
         SERVICE_SET_OVERRIDE,
@@ -122,4 +145,10 @@ def _async_register_services(hass: HomeAssistant) -> None:
         SERVICE_CLEAR_OVERRIDE,
         handle_clear_override,
         schema=CLEAR_OVERRIDE_SCHEMA,
+    )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_DAYLIGHT_MANUAL,
+        handle_set_daylight_manual,
+        schema=SET_DAYLIGHT_MANUAL_SCHEMA,
     )

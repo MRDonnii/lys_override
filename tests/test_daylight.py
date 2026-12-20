@@ -158,3 +158,75 @@ async def test_room_specific_lux_and_manual_daylight_timeout(hass):
     await coordinator.async_evaluate_cycle(empty_since + timedelta(minutes=31))
     assert coordinator.states["kitchen"].daylight_manual is False
     assert coordinator.get_room_active_profile("kitchen") == PROFILE_DAYLIGHT_PAUSED
+
+
+async def test_daylight_threshold_number_and_room_daylight_saving_switch(hass):
+    """Number entity controls active daylight_on_threshold and switch controls per-room daylight saving."""
+    from custom_components.lys_override.const import PROFILE_AUTO, PROFILE_DAYLIGHT_PAUSED
+
+    hass.states.async_set("sun.sun", "above_horizon", {"elevation": 20.0})
+    hass.states.async_set("sensor.outdoor_solar", "50")
+    hass.states.async_set("zone.home", "1")
+    hass.states.async_set("binary_sensor.living_room_presence", "on")
+    hass.states.async_set("light.living_room_main", "off")
+
+    _, coordinator, calls = await setup_integration(
+        hass,
+        global_overrides={
+            "daylight_delay_minutes": 0,
+            "daylight_off_delay_minutes": 0,
+        },
+    )
+
+    # Initially 50 >= 35 -> daylight active, room uses daylight_paused
+    assert coordinator.global_daylight.snapshot.is_daylight is True
+    assert coordinator.get_room_active_profile("living_room") == PROFILE_DAYLIGHT_PAUSED
+
+    # Turn off per-room dagslys_spar switch -> profile falls back to auto and daylight end does not fire
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": "switch.lys_override_living_room_dagslys_spar"},
+        blocking=True,
+    )
+    assert coordinator.get_room_active_profile("living_room") == PROFILE_AUTO
+
+    calls.clear()
+    # Raise threshold above 50 -> daylight stays on while 50 > off_threshold (20), then turns off at 15;
+    # room has daylight_saving disabled so script is NOT called
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": "number.lys_override_dagslys_graense", "value": 80},
+        blocking=True,
+    )
+    assert coordinator.daylight_on_threshold == 80.0
+    assert coordinator.global_daylight.snapshot.threshold_on == 80.0
+
+    hass.states.async_set("sensor.outdoor_solar", "15")
+    await hass.async_block_till_done()
+    assert coordinator.global_daylight.snapshot.is_daylight is False
+    assert ("script", "turn_on", {"entity_id": "script.living_room_apply_al"}) not in calls
+
+    # Solar rises back to 50 -> stays dark because active threshold_on is 80
+    hass.states.async_set("sensor.outdoor_solar", "50")
+    await hass.async_block_till_done()
+    assert coordinator.global_daylight.snapshot.is_daylight is False
+
+    # Lower threshold to 40 (50 >= 40) -> daylight turns back on
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": "number.lys_override_dagslys_graense", "value": 40},
+        blocking=True,
+    )
+    assert coordinator.global_daylight.snapshot.is_daylight is True
+
+    # Re-enable room dagslys_spar -> room profile is daylight_paused again
+    await hass.services.async_call(
+        "switch",
+        "turn_on",
+        {"entity_id": "switch.lys_override_living_room_dagslys_spar"},
+        blocking=True,
+    )
+    assert coordinator.get_room_active_profile("living_room") == PROFILE_DAYLIGHT_PAUSED

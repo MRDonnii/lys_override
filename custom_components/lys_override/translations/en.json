@@ -152,6 +152,9 @@
       },
       "override_aktiv": {
         "name": "Override active"
+      },
+      "dagslys_manuel": {
+        "name": "Daylight manual"
       }
     },
     "sensor": {
@@ -174,11 +177,19 @@
       },
       "las_override": {
         "name": "Lock override"
+      },
+      "dagslys_spar": {
+        "name": "Daylight saving"
       }
     },
     "button": {
       "nulstil_override": {
         "name": "Reset override"
+      }
+    },
+    "number": {
+      "dagslys_graense": {
+        "name": "Daylight threshold"
       }
     }
   }

@@ -53,3 +53,22 @@ clear_override:
       default: true
       selector:
         boolean:
+
+set_daylight_manual:
+  name: Sæt manuelt dagslys
+  description: Markerer eller nulstiller manuel lystænding under dagslys for et rum.
+  fields:
+    room_id:
+      name: Rum-ID
+      description: Rummets ID (slug) eller navn som konfigureret i integrationen.
+      required: true
+      example: living_room
+      selector:
+        text:
+    active:
+      name: Aktiv
+      description: Sand for at markere manuelt dagslys som aktivt, falsk for at nulstille.
+      required: false
+      default: true
+      selector:
+        boolean:

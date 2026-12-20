@@ -5,7 +5,12 @@ from __future__ import annotations
 import pytest
 from homeassistant.exceptions import HomeAssistantError
 
-from custom_components.lys_override.const import DOMAIN, SERVICE_CLEAR_OVERRIDE, SERVICE_SET_OVERRIDE
+from custom_components.lys_override.const import (
+    DOMAIN,
+    SERVICE_CLEAR_OVERRIDE,
+    SERVICE_SET_DAYLIGHT_MANUAL,
+    SERVICE_SET_OVERRIDE,
+)
 
 from .conftest import make_room_config, setup_integration
 
@@ -24,13 +29,23 @@ async def test_entities_created_and_updated(hass):
     assert hass.states.get("binary_sensor.lys_override_nogen_overstyret").state == "off"
     assert hass.states.get("sensor.lys_override_aktive_overrides").state == "0"
     assert hass.states.get("switch.lys_override_ambient_aktiv").state == "on"
+    num_state = hass.states.get("number.lys_override_dagslys_graense")
+    assert num_state is not None
+    assert float(num_state.state) == 35.0
+    assert num_state.attributes["min"] == 5.0
+    assert num_state.attributes["max"] == 150.0
+    assert num_state.attributes["step"] == 5.0
+    assert num_state.attributes["unit_of_measurement"] == "W/m²"
+    assert num_state.attributes["mode"] == "slider"
 
     assert hass.states.get("binary_sensor.lys_override_living_room_override_aktiv").state == "off"
     assert hass.states.get("binary_sensor.lys_override_living_room_dagslys_aktiv").state == "off"
+    assert hass.states.get("binary_sensor.lys_override_living_room_dagslys_manuel").state == "off"
     assert hass.states.get("sensor.lys_override_living_room_override_resterende").state == "0"
     assert hass.states.get("sensor.lys_override_living_room_aktiv_lysprofil").state == "auto"
     assert hass.states.get("switch.lys_override_living_room_las_override").state == "off"
     assert hass.states.get("switch.lys_override_living_room_ambient_aktiv").state == "on"
+    assert hass.states.get("switch.lys_override_living_room_dagslys_spar").state == "on"
     assert hass.states.get("button.lys_override_living_room_nulstil_override") is not None
 
     # Turn on lock switch -> override becomes active and locked
@@ -105,7 +120,7 @@ async def test_services_set_and_clear_override(hass):
 
 
 async def test_state_persists_across_reload(hass):
-    """Locked override and ambient switch state persist across config entry reload."""
+    """Locked override, ambient switch, daylight threshold and daylight saving persist across reload."""
     hass.states.async_set("sun.sun", "above_horizon", {"elevation": 20.0})
     hass.states.async_set("zone.home", "1")
     entry, _, _ = await setup_integration(hass)
@@ -122,6 +137,24 @@ async def test_state_persists_across_reload(hass):
         {"entity_id": "switch.lys_override_ambient_aktiv"},
         blocking=True,
     )
+    await hass.services.async_call(
+        "switch",
+        "turn_off",
+        {"entity_id": "switch.lys_override_living_room_dagslys_spar"},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        "number",
+        "set_value",
+        {"entity_id": "number.lys_override_dagslys_graense", "value": 85},
+        blocking=True,
+    )
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_DAYLIGHT_MANUAL,
+        {"room_id": "living_room"},
+        blocking=True,
+    )
 
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
@@ -129,6 +162,60 @@ async def test_state_persists_across_reload(hass):
     assert hass.states.get("switch.lys_override_living_room_las_override").state == "on"
     assert hass.states.get("binary_sensor.lys_override_living_room_override_aktiv").state == "on"
     assert hass.states.get("switch.lys_override_ambient_aktiv").state == "off"
+    assert hass.states.get("switch.lys_override_living_room_dagslys_spar").state == "off"
+    assert float(hass.states.get("number.lys_override_dagslys_graense").state) == 85.0
+    assert hass.states.get("binary_sensor.lys_override_living_room_dagslys_manuel").state == "on"
+
+
+async def test_unique_ids_and_set_daylight_manual_service(hass):
+    """Verify unique_ids and set_daylight_manual service behavior."""
+    from homeassistant.helpers import entity_registry as er
+
+    hass.states.async_set("sun.sun", "above_horizon", {"elevation": 20.0})
+    hass.states.async_set("zone.home", "1")
+    entry, coordinator, _ = await setup_integration(hass)
+
+    ent_reg = er.async_get(hass)
+    assert (
+        ent_reg.async_get("number.lys_override_dagslys_graense").unique_id
+        == f"{entry.entry_id}_dagslys_graense"
+    )
+    assert (
+        ent_reg.async_get("switch.lys_override_living_room_dagslys_spar").unique_id
+        == f"{entry.entry_id}_living_room_dagslys_spar"
+    )
+    assert (
+        ent_reg.async_get("binary_sensor.lys_override_living_room_dagslys_manuel").unique_id
+        == f"{entry.entry_id}_living_room_dagslys_manuel"
+    )
+
+    # Default active=True
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_DAYLIGHT_MANUAL,
+        {"room_id": "living_room"},
+        blocking=True,
+    )
+    assert coordinator.states["living_room"].daylight_manual is True
+    assert hass.states.get("binary_sensor.lys_override_living_room_dagslys_manuel").state == "on"
+
+    # Explicit active=False
+    await hass.services.async_call(
+        DOMAIN,
+        SERVICE_SET_DAYLIGHT_MANUAL,
+        {"room_id": "living_room", "active": False},
+        blocking=True,
+    )
+    assert coordinator.states["living_room"].daylight_manual is False
+    assert hass.states.get("binary_sensor.lys_override_living_room_dagslys_manuel").state == "off"
+
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN,
+            SERVICE_SET_DAYLIGHT_MANUAL,
+            {"room_id": "nonexistent"},
+            blocking=True,
+        )
 
 
 def test_translations_and_manifests_valid_json():
@@ -151,4 +238,6 @@ def test_translations_and_manifests_valid_json():
     en = json.loads((comp / "translations" / "en.json").read_text(encoding="utf-8"))
     da = json.loads((comp / "translations" / "da.json").read_text(encoding="utf-8"))
     assert strings.keys() == en.keys() == da.keys()
-    assert strings["entity"].keys() == da["entity"].keys()
+    assert strings["entity"].keys() == en["entity"].keys() == da["entity"].keys()
+    for platform_key in strings["entity"]:
+        assert strings["entity"][platform_key].keys() == da["entity"][platform_key].keys()

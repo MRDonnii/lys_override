@@ -152,6 +152,9 @@
       },
       "override_aktiv": {
         "name": "Override aktiv"
+      },
+      "dagslys_manuel": {
+        "name": "Dagslys manuel"
       }
     },
     "sensor": {
@@ -174,11 +177,19 @@
       },
       "las_override": {
         "name": "Lås override"
+      },
+      "dagslys_spar": {
+        "name": "Dagslys-spar"
       }
     },
     "button": {
       "nulstil_override": {
         "name": "Nulstil override"
+      }
+    },
+    "number": {
+      "dagslys_graense": {
+        "name": "Dagslys grænse"
       }
     }
   }

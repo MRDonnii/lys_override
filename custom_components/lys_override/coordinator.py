@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import logging
 from datetime import datetime, timedelta
 from typing import Any
@@ -63,22 +64,23 @@ class LysOverrideCoordinator:
         self.states: dict[str, RoomRuntimeState] = {}
         self.room_daylight: dict[str, DaylightHysteresis] = {}
         self.global_ambient_enabled: bool = True
+        self.daylight_on_threshold: float = self.global_config.daylight_on_threshold
 
         self.global_daylight = self._build_daylight_tracker(
-            on_thr=self.global_config.daylight_on_threshold,
+            on_thr=self.daylight_on_threshold,
             off_thr=self.global_config.daylight_off_threshold,
         )
 
         for raw_room in merged.get(CONF_ROOMS, []):
             room = RoomConfig.from_dict(raw_room)
             self.rooms[room.room_id] = room
-            self.states[room.room_id] = RoomRuntimeState()
+            self.states[room.room_id] = RoomRuntimeState(daylight_saving_enabled=room.daylight_saving)
             if room.lux_entity:
                 self.room_daylight[room.room_id] = self._build_daylight_tracker(
                     on_thr=(
                         room.lux_on_threshold
                         if room.lux_on_threshold is not None
-                        else self.global_config.daylight_on_threshold
+                        else self.daylight_on_threshold
                     ),
                     off_thr=(
                         room.lux_off_threshold
@@ -161,11 +163,32 @@ class LysOverrideCoordinator:
                 entities.add(room.lux_entity)
         return entities
 
+    def _apply_daylight_on_threshold(self, threshold: float) -> None:
+        self.daylight_on_threshold = float(threshold)
+        self.global_daylight.on_threshold = self.daylight_on_threshold
+        self.global_daylight.off_threshold = min(
+            self.global_config.daylight_off_threshold,
+            self.daylight_on_threshold,
+        )
+        for room_id, tracker in self.room_daylight.items():
+            room = self.rooms[room_id]
+            if room.lux_on_threshold is None:
+                tracker.on_threshold = self.daylight_on_threshold
+                base_off = (
+                    room.lux_off_threshold
+                    if room.lux_off_threshold is not None
+                    else self.global_config.daylight_off_threshold
+                )
+                tracker.off_threshold = min(base_off, self.daylight_on_threshold)
+
     async def _async_load_state(self) -> None:
         data = await self._store.async_load()
         if not isinstance(data, dict):
             return
         self.global_ambient_enabled = bool(data.get("global_ambient_enabled", True))
+        if data.get("daylight_on_threshold") is not None:
+            with contextlib.suppress(TypeError, ValueError):
+                self._apply_daylight_on_threshold(float(data["daylight_on_threshold"]))
         rooms_data = data.get("rooms", {})
         if isinstance(rooms_data, dict):
             for room_id, room_state in self.states.items():
@@ -175,6 +198,7 @@ class LysOverrideCoordinator:
     async def _async_save_state(self) -> None:
         payload = {
             "global_ambient_enabled": self.global_ambient_enabled,
+            "daylight_on_threshold": self.daylight_on_threshold,
             "rooms": {room_id: state.to_storage() for room_id, state in self.states.items()},
         }
         await self._store.async_save(payload)
@@ -304,7 +328,6 @@ class LysOverrideCoordinator:
         return int((remaining_s + 59) // 60)
 
     def get_room_active_profile(self, room_id: str, now: datetime | None = None) -> str:
-        room = self.rooms[room_id]
         state = self.states[room_id]
         if state.override_locked:
             return PROFILE_LOCKED
@@ -314,7 +337,7 @@ class LysOverrideCoordinator:
             return PROFILE_INHIBITED
         if not self.is_somebody_home() or self.is_holiday():
             return PROFILE_AWAY
-        if room.daylight_saving and self.is_room_daylight(room_id):
+        if state.daylight_saving_enabled and self.is_room_daylight(room_id):
             if state.daylight_manual:
                 return PROFILE_DAYLIGHT_MANUAL
             return PROFILE_DAYLIGHT_PAUSED
@@ -516,9 +539,12 @@ class LysOverrideCoordinator:
         # Light turned on or modified while on
         if new_state.state == STATE_ON:
             # Track manual turn-on during daylight saving
-            if room.daylight_saving and self.is_room_daylight(room_id):
+            if state.daylight_saving_enabled and self.is_room_daylight(room_id):
+                was_manual = state.daylight_manual
                 state.daylight_manual = True
                 state.daylight_manual_empty_since = None
+                if not was_manual:
+                    await self._async_save_state()
 
             if not room.detect_manual_changes:
                 return
@@ -592,7 +618,7 @@ class LysOverrideCoordinator:
             state.daylight_manual_empty_since = None
 
             if (
-                not room.daylight_saving
+                not state.daylight_saving_enabled
                 or state.override_active
                 or self.is_room_inhibited(room_id)
                 or self.is_holiday()
@@ -707,6 +733,30 @@ class LysOverrideCoordinator:
         self.states[room_id].ambient_enabled = enabled
         now = dt_util.utcnow()
         await self._async_evaluate_room_ambient(room_id, now)
+        await self._async_save_state()
+        self._notify()
+
+    async def async_set_daylight_on_threshold(self, value: float) -> None:
+        """Update and persist the active global daylight ON threshold."""
+        self._apply_daylight_on_threshold(float(value))
+        await self.async_evaluate_cycle(dt_util.utcnow())
+        await self._async_save_state()
+        self._notify()
+
+    async def async_set_room_daylight_saving(self, room_id: str, enabled: bool) -> None:
+        """Enable or disable daylight saving for a specific room."""
+        self.states[room_id].daylight_saving_enabled = enabled
+        await self._async_save_state()
+        self._notify()
+
+    async def async_set_daylight_manual(self, room_id: str, *, active: bool = True) -> None:
+        """Set or clear the manual daytime lighting flag for a room."""
+        state = self.states[room_id]
+        state.daylight_manual = active
+        if active:
+            state.daylight_manual_empty_since = None if self.is_room_occupied(room_id) else dt_util.utcnow()
+        else:
+            state.daylight_manual_empty_since = None
         await self._async_save_state()
         self._notify()
 

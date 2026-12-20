@@ -24,6 +24,7 @@ async def async_setup_entry(
     for room_id in coordinator.rooms:
         entities.append(RoomLockOverrideSwitch(coordinator, room_id))
         entities.append(RoomAmbientSwitch(coordinator, room_id))
+        entities.append(RoomDaylightSavingSwitch(coordinator, room_id))
     async_add_entities(entities)
 
 
@@ -82,3 +83,22 @@ class RoomAmbientSwitch(LysOverrideRoomEntity, SwitchEntity):
 
     async def async_turn_off(self, **kwargs: Any) -> None:
         await self.coordinator.async_set_room_ambient(self.room_id, False)
+
+
+class RoomDaylightSavingSwitch(LysOverrideRoomEntity, SwitchEntity):
+    """Enables or disables daylight saving for a specific room."""
+
+    _attr_icon = "mdi:weather-sunny"
+
+    def __init__(self, coordinator: LysOverrideCoordinator, room_id: str) -> None:
+        super().__init__(coordinator, room_id, "dagslys_spar", "switch")
+
+    @property
+    def is_on(self) -> bool:
+        return self.coordinator.states[self.room_id].daylight_saving_enabled
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_room_daylight_saving(self.room_id, True)
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        await self.coordinator.async_set_room_daylight_saving(self.room_id, False)

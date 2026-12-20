@@ -216,6 +216,7 @@ class RoomRuntimeState:
     ambient_enabled: bool = True
     ambient_active: bool = False
     active_ambient_scene: str | None = None
+    daylight_saving_enabled: bool = DEFAULT_DAYLIGHT_SAVING
     daylight_manual: bool = False
     daylight_manual_empty_since: datetime | None = None
     last_integration_action_at: datetime | None = None
@@ -232,6 +233,7 @@ class RoomRuntimeState:
             ),
             "ambient_enabled": self.ambient_enabled,
             "ambient_active": self.ambient_active,
+            "daylight_saving_enabled": self.daylight_saving_enabled,
             "daylight_manual": self.daylight_manual,
         }
 
@@ -244,6 +246,8 @@ class RoomRuntimeState:
         self.empty_timer_expires_at = _parse_dt(data.get("empty_timer_expires_at"))
         self.ambient_enabled = bool(data.get("ambient_enabled", True))
         self.ambient_active = bool(data.get("ambient_active", False))
+        if "daylight_saving_enabled" in data:
+            self.daylight_saving_enabled = bool(data["daylight_saving_enabled"])
         self.daylight_manual = bool(data.get("daylight_manual", False))
 
 
