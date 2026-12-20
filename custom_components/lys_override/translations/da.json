@@ -1,0 +1,185 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lys- & Scene-Override",
+        "description": "Opsæt globale indstillinger for dagslys, husets tilstand og ambient-lys. Rum tilføjes bagefter via Konfigurér.",
+        "data": {
+          "lux_entities": "Udendørs lux- / solindstrålingssensorer",
+          "daylight_on_threshold": "Grænse for dagslys TIL",
+          "daylight_off_threshold": "Grænse for dagslys FRA (hysterese)",
+          "daylight_delay_minutes": "Forsinkelse før dagslys slår TIL",
+          "daylight_off_delay_minutes": "Forsinkelse før dagslys slår FRA",
+          "sun_elevation_min": "Mindste solhøjde for dagslys",
+          "sun_elevation_fallback": "Reserve-solhøjde (hvis sensor mangler)",
+          "home_entity": "Hjemme-entitet (fx zone.home)",
+          "guest_entity": "Gæstetilstand-entitet (valgfri)",
+          "holiday_entity": "Ferie-/fraværsentitet (valgfri)",
+          "holiday_state": "Tilstandsværdi for ferie",
+          "night_start_hour": "Starttime for nat-ambient (0-23)",
+          "night_end_hour": "Sluttime for nat-ambient (0-23)",
+          "daylight_manual_empty_minutes": "Nulstil manuelt dagslys efter tomt rum"
+        }
+      }
+    },
+    "error": {
+      "invalid_hysteresis": "FRA-grænsen skal være mindre end eller lig med TIL-grænsen."
+    },
+    "abort": {
+      "single_instance_allowed": "Der kan kun oprettes én instans af Lys- & Scene-Override."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lys- & Scene-Override",
+        "description": "Redigér globale indstillinger eller administrér rum.",
+        "menu_options": {
+          "global": "Globale dagslys- og ambient-indstillinger",
+          "add_room": "Tilføj rum",
+          "edit_room": "Redigér rum",
+          "remove_room": "Fjern rum"
+        }
+      },
+      "global": {
+        "title": "Globale indstillinger",
+        "description": "Justér dagslys-hysterese, husets tilstand og ambient-tidsplan.",
+        "data": {
+          "lux_entities": "Udendørs lux- / solindstrålingssensorer",
+          "daylight_on_threshold": "Grænse for dagslys TIL",
+          "daylight_off_threshold": "Grænse for dagslys FRA (hysterese)",
+          "daylight_delay_minutes": "Forsinkelse før dagslys slår TIL",
+          "daylight_off_delay_minutes": "Forsinkelse før dagslys slår FRA",
+          "sun_elevation_min": "Mindste solhøjde for dagslys",
+          "sun_elevation_fallback": "Reserve-solhøjde (hvis sensor mangler)",
+          "home_entity": "Hjemme-entitet",
+          "guest_entity": "Gæstetilstand-entitet (valgfri)",
+          "holiday_entity": "Ferie-/fraværsentitet (valgfri)",
+          "holiday_state": "Tilstandsværdi for ferie",
+          "night_start_hour": "Starttime for nat-ambient (0-23)",
+          "night_end_hour": "Sluttime for nat-ambient (0-23)",
+          "daylight_manual_empty_minutes": "Nulstil manuelt dagslys efter tomt rum"
+        }
+      },
+      "add_room": {
+        "title": "Tilføj rum",
+        "description": "Konfigurér lys, tilstedeværelse, override-tider og ambient-scener for et rum.",
+        "data": {
+          "name": "Rumnavn",
+          "light_entities": "Rummets lysgrupper / lamper",
+          "presence_entities": "Tilstedeværelses- / bevægelsessensorer",
+          "lux_entity": "Lokal lux-sensor (valgfri overstyring)",
+          "lux_on_threshold": "Lokal grænse for dagslys TIL (valgfri)",
+          "lux_off_threshold": "Lokal grænse for dagslys FRA (valgfri)",
+          "adaptive_lighting_switches": "Adaptive Lighting-kontakter",
+          "presence_automation": "Presence-automation der pauses under override",
+          "daylight_end_script": "Script der kører når dagslyset forsvinder i optaget rum",
+          "inhibit_entities": "Blokering-entiteter (fx film- eller sovetilstand)",
+          "ambient_lights": "Dedikerede ambient-lamper",
+          "ambient_scene_evening": "Aften ambient-scene",
+          "ambient_scene_night": "Nat ambient-scene",
+          "override_max_minutes": "Maksimal override-varighed",
+          "override_empty_day_minutes": "Frigiv efter tomt rum (dag)",
+          "override_empty_night_minutes": "Frigiv efter tomt rum (nat)",
+          "presence_debounce_seconds": "Presence-debounce før tomrumstimer annulleres",
+          "detect_manual_changes": "Opdag manuelle lys-/sceneændringer automatisk",
+          "release_on_light_off": "Frigiv override straks når alt lys slukkes",
+          "daylight_saving": "Aktivér dagslys-spar for dette rum",
+          "disable_al_for_ambient": "Slå Adaptive Lighting fra under ambient",
+          "reassert_ambient_scene": "Genbekræft ambient-scene efter 1 sekund"
+        }
+      },
+      "edit_room": {
+        "title": "Redigér rum",
+        "description": "Vælg hvilket rum der skal redigeres.",
+        "data": {
+          "room_id": "Rum"
+        }
+      },
+      "edit_room_form": {
+        "title": "Redigér rumindstillinger",
+        "description": "Opdatér lys, override og ambient-indstillinger for rummet.",
+        "data": {
+          "name": "Rumnavn",
+          "light_entities": "Rummets lysgrupper / lamper",
+          "presence_entities": "Tilstedeværelses- / bevægelsessensorer",
+          "lux_entity": "Lokal lux-sensor (valgfri overstyring)",
+          "lux_on_threshold": "Lokal grænse for dagslys TIL (valgfri)",
+          "lux_off_threshold": "Lokal grænse for dagslys FRA (valgfri)",
+          "adaptive_lighting_switches": "Adaptive Lighting-kontakter",
+          "presence_automation": "Presence-automation der pauses under override",
+          "daylight_end_script": "Script der kører når dagslyset forsvinder i optaget rum",
+          "inhibit_entities": "Blokering-entiteter (fx film- eller sovetilstand)",
+          "ambient_lights": "Dedikerede ambient-lamper",
+          "ambient_scene_evening": "Aften ambient-scene",
+          "ambient_scene_night": "Nat ambient-scene",
+          "override_max_minutes": "Maksimal override-varighed",
+          "override_empty_day_minutes": "Frigiv efter tomt rum (dag)",
+          "override_empty_night_minutes": "Frigiv efter tomt rum (nat)",
+          "presence_debounce_seconds": "Presence-debounce før tomrumstimer annulleres",
+          "detect_manual_changes": "Opdag manuelle lys-/sceneændringer automatisk",
+          "release_on_light_off": "Frigiv override straks når alt lys slukkes",
+          "daylight_saving": "Aktivér dagslys-spar for dette rum",
+          "disable_al_for_ambient": "Slå Adaptive Lighting fra under ambient",
+          "reassert_ambient_scene": "Genbekræft ambient-scene efter 1 sekund"
+        }
+      },
+      "remove_room": {
+        "title": "Fjern rum",
+        "description": "Vælg hvilket rum der skal fjernes fra Lys- & Scene-Override.",
+        "data": {
+          "room_id": "Rum"
+        }
+      }
+    },
+    "error": {
+      "invalid_hysteresis": "FRA-grænsen skal være mindre end eller lig med TIL-grænsen.",
+      "name_required": "Rumnavn skal udfyldes.",
+      "lights_required": "Vælg mindst én lys-entitet."
+    },
+    "abort": {
+      "no_rooms": "Der er ikke konfigureret nogen rum endnu.",
+      "room_not_found": "Det valgte rum blev ikke fundet."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "dagslys_aktiv": {
+        "name": "Dagslys aktiv"
+      },
+      "nogen_overstyret": {
+        "name": "Rum overstyret"
+      },
+      "override_aktiv": {
+        "name": "Override aktiv"
+      }
+    },
+    "sensor": {
+      "aktive_overrides": {
+        "name": "Aktive overrides"
+      },
+      "aktiv_tilstand": {
+        "name": "Aktiv tilstand"
+      },
+      "override_resterende": {
+        "name": "Override resterende"
+      },
+      "aktiv_lysprofil": {
+        "name": "Aktiv lysprofil"
+      }
+    },
+    "switch": {
+      "ambient_aktiv": {
+        "name": "Ambient-lys"
+      },
+      "las_override": {
+        "name": "Lås override"
+      }
+    },
+    "button": {
+      "nulstil_override": {
+        "name": "Nulstil override"
+      }
+    }
+  }
+}

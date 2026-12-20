@@ -1,0 +1,55 @@
+set_override:
+  name: Aktivér manuel lys-override
+  description: Pauser automatisk lysstyring (presence og Adaptive Lighting) i et rum i en valgfri varighed eller permanent låst.
+  fields:
+    room:
+      name: Rum
+      description: Rummets ID (slug) eller navn som konfigureret i integrationen.
+      required: true
+      example: living_room
+      selector:
+        text:
+    duration_minutes:
+      name: Varighed (minutter)
+      description: Maksimal varighed før automatikken overtager igen. Udelades for at bruge rummets standard.
+      required: false
+      example: 60
+      selector:
+        number:
+          min: 1
+          max: 1440
+          unit_of_measurement: min
+    locked:
+      name: Lås permanent
+      description: Holder override aktiv uden tidsgrænse, indtil låsen slås fra eller nulstilles.
+      required: false
+      default: false
+      selector:
+        boolean:
+    reason:
+      name: Årsag
+      description: Valgfri beskrivelse der gemmes i entitetens attributter.
+      required: false
+      default: service
+      example: scene_selected
+      selector:
+        text:
+
+clear_override:
+  name: Nulstil lys-override
+  description: Ophæver manuel override og genetablerer automatisk lysstyring i ét eller alle rum.
+  fields:
+    room:
+      name: Rum
+      description: Rummets ID eller navn. Udelades eller sættes til "all" for at nulstille alle rum.
+      required: false
+      example: living_room
+      selector:
+        text:
+    restore_lights:
+      name: Gendan lys/ambient
+      description: Hvis sand, gendannes ambient-scene (om natten) eller lyset slukkes (om dagen), når rummet er tomt.
+      required: false
+      default: true
+      selector:
+        boolean:

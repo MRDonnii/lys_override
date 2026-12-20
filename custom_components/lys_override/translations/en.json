@@ -1,0 +1,185 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Lys- & Scene-Override",
+        "description": "Configure global daylight, house state and ambient lighting defaults. Rooms are added afterwards via Configure.",
+        "data": {
+          "lux_entities": "Outdoor lux / solar irradiance sensors",
+          "daylight_on_threshold": "Daylight ON threshold",
+          "daylight_off_threshold": "Daylight OFF threshold (hysteresis)",
+          "daylight_delay_minutes": "Delay before daylight turns ON",
+          "daylight_off_delay_minutes": "Delay before daylight turns OFF",
+          "sun_elevation_min": "Minimum sun elevation for daylight",
+          "sun_elevation_fallback": "Fallback sun elevation (when sensor is unavailable)",
+          "home_entity": "Home occupancy entity (e.g. zone.home)",
+          "guest_entity": "Guest mode entity (optional)",
+          "holiday_entity": "Holiday / away mode entity (optional)",
+          "holiday_state": "State value representing holiday mode",
+          "night_start_hour": "Night ambient start hour (0-23)",
+          "night_end_hour": "Night ambient end hour (0-23)",
+          "daylight_manual_empty_minutes": "Reset manual daytime light after empty room"
+        }
+      }
+    },
+    "error": {
+      "invalid_hysteresis": "OFF threshold must be less than or equal to ON threshold."
+    },
+    "abort": {
+      "single_instance_allowed": "Only a single instance of Lys- & Scene-Override is allowed."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Lys- & Scene-Override",
+        "description": "Manage global settings or configure rooms.",
+        "menu_options": {
+          "global": "Global daylight & ambient settings",
+          "add_room": "Add room",
+          "edit_room": "Edit room",
+          "remove_room": "Remove room"
+        }
+      },
+      "global": {
+        "title": "Global settings",
+        "description": "Adjust daylight hysteresis, house state and ambient schedule.",
+        "data": {
+          "lux_entities": "Outdoor lux / solar irradiance sensors",
+          "daylight_on_threshold": "Daylight ON threshold",
+          "daylight_off_threshold": "Daylight OFF threshold (hysteresis)",
+          "daylight_delay_minutes": "Delay before daylight turns ON",
+          "daylight_off_delay_minutes": "Delay before daylight turns OFF",
+          "sun_elevation_min": "Minimum sun elevation for daylight",
+          "sun_elevation_fallback": "Fallback sun elevation (when sensor is unavailable)",
+          "home_entity": "Home occupancy entity",
+          "guest_entity": "Guest mode entity (optional)",
+          "holiday_entity": "Holiday / away mode entity (optional)",
+          "holiday_state": "State value representing holiday mode",
+          "night_start_hour": "Night ambient start hour (0-23)",
+          "night_end_hour": "Night ambient end hour (0-23)",
+          "daylight_manual_empty_minutes": "Reset manual daytime light after empty room"
+        }
+      },
+      "add_room": {
+        "title": "Add room",
+        "description": "Configure lighting, presence, override timeouts and ambient scenes for a room.",
+        "data": {
+          "name": "Room name",
+          "light_entities": "Room light groups / lights",
+          "presence_entities": "Presence / motion sensors",
+          "lux_entity": "Room lux sensor (optional override)",
+          "lux_on_threshold": "Room daylight ON threshold (optional)",
+          "lux_off_threshold": "Room daylight OFF threshold (optional)",
+          "adaptive_lighting_switches": "Adaptive Lighting switches",
+          "presence_automation": "Presence automation to pause during override",
+          "daylight_end_script": "Script to run when daylight ends while occupied",
+          "inhibit_entities": "Inhibit entities (e.g. movie/sleep mode)",
+          "ambient_lights": "Dedicated ambient lights",
+          "ambient_scene_evening": "Evening ambient scene",
+          "ambient_scene_night": "Night ambient scene",
+          "override_max_minutes": "Maximum override duration",
+          "override_empty_day_minutes": "Release after empty room (day)",
+          "override_empty_night_minutes": "Release after empty room (night)",
+          "presence_debounce_seconds": "Presence debounce to cancel empty timer",
+          "detect_manual_changes": "Detect manual light/scene changes automatically",
+          "release_on_light_off": "Release override immediately when all lights turn off",
+          "daylight_saving": "Enable daylight saving for this room",
+          "disable_al_for_ambient": "Disable Adaptive Lighting switch during ambient",
+          "reassert_ambient_scene": "Reassert ambient scene after 1 second"
+        }
+      },
+      "edit_room": {
+        "title": "Edit room",
+        "description": "Select a room to edit.",
+        "data": {
+          "room_id": "Room"
+        }
+      },
+      "edit_room_form": {
+        "title": "Edit room settings",
+        "description": "Update lighting, override and ambient settings for this room.",
+        "data": {
+          "name": "Room name",
+          "light_entities": "Room light groups / lights",
+          "presence_entities": "Presence / motion sensors",
+          "lux_entity": "Room lux sensor (optional override)",
+          "lux_on_threshold": "Room daylight ON threshold (optional)",
+          "lux_off_threshold": "Room daylight OFF threshold (optional)",
+          "adaptive_lighting_switches": "Adaptive Lighting switches",
+          "presence_automation": "Presence automation to pause during override",
+          "daylight_end_script": "Script to run when daylight ends while occupied",
+          "inhibit_entities": "Inhibit entities (e.g. movie/sleep mode)",
+          "ambient_lights": "Dedicated ambient lights",
+          "ambient_scene_evening": "Evening ambient scene",
+          "ambient_scene_night": "Night ambient scene",
+          "override_max_minutes": "Maximum override duration",
+          "override_empty_day_minutes": "Release after empty room (day)",
+          "override_empty_night_minutes": "Release after empty room (night)",
+          "presence_debounce_seconds": "Presence debounce to cancel empty timer",
+          "detect_manual_changes": "Detect manual light/scene changes automatically",
+          "release_on_light_off": "Release override immediately when all lights turn off",
+          "daylight_saving": "Enable daylight saving for this room",
+          "disable_al_for_ambient": "Disable Adaptive Lighting switch during ambient",
+          "reassert_ambient_scene": "Reassert ambient scene after 1 second"
+        }
+      },
+      "remove_room": {
+        "title": "Remove room",
+        "description": "Select a room to remove from Lys- & Scene-Override.",
+        "data": {
+          "room_id": "Room"
+        }
+      }
+    },
+    "error": {
+      "invalid_hysteresis": "OFF threshold must be less than or equal to ON threshold.",
+      "name_required": "Room name is required.",
+      "lights_required": "Select at least one light entity."
+    },
+    "abort": {
+      "no_rooms": "No rooms have been configured yet.",
+      "room_not_found": "The selected room could not be found."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "dagslys_aktiv": {
+        "name": "Daylight active"
+      },
+      "nogen_overstyret": {
+        "name": "Any room overridden"
+      },
+      "override_aktiv": {
+        "name": "Override active"
+      }
+    },
+    "sensor": {
+      "aktive_overrides": {
+        "name": "Active overrides"
+      },
+      "aktiv_tilstand": {
+        "name": "Active lighting mode"
+      },
+      "override_resterende": {
+        "name": "Override remaining"
+      },
+      "aktiv_lysprofil": {
+        "name": "Active light profile"
+      }
+    },
+    "switch": {
+      "ambient_aktiv": {
+        "name": "Ambient lighting"
+      },
+      "las_override": {
+        "name": "Lock override"
+      }
+    },
+    "button": {
+      "nulstil_override": {
+        "name": "Reset override"
+      }
+    }
+  }
+}

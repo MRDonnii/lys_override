@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 280" width="960" height="280" role="img" aria-label="Lys- &amp; Scene-Override arkitektur">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#312e81"/>
+    </linearGradient>
+    <linearGradient id="amber" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+    <linearGradient id="violet" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#a78bfa"/>
+      <stop offset="100%" stop-color="#7c3aed"/>
+    </linearGradient>
+    <linearGradient id="cyan" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="960" height="280" rx="18" fill="url(#bg)"/>
+
+  <!-- Title -->
+  <text x="48" y="56" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#f8fafc">Lys- &amp; Scene-Override</text>
+  <text x="48" y="82" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14" fill="#cbd5e1">Rum-baseret manuel override, dagslys-hysterese og ambient-lysprofil til Home Assistant</text>
+
+  <!-- Pillar 1: Manuel Override -->
+  <rect x="48" y="110" width="268" height="134" rx="12" fill="#0f172a" fill-opacity="0.7" stroke="#38bdf8" stroke-opacity="0.45"/>
+  <circle cx="80" cy="142" r="16" fill="url(#cyan)"/>
+  <path d="M80 133v9l6 4" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+  <text x="108" y="147" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Manuel Override</text>
+  <text x="64" y="176" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Opdager manuel lys-/sceneændring</text>
+  <text x="64" y="196" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Pauser presence &amp; Adaptive Lighting</text>
+  <text x="64" y="216" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Dag/nat tomrumstimer + lås-switch</text>
+
+  <!-- Arrow 1 -->
+  <path d="M322 177h18" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M335 171l7 6-7 6" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Pillar 2: Dagslys-hysterese -->
+  <rect x="346" y="110" width="268" height="134" rx="12" fill="#0f172a" fill-opacity="0.7" stroke="#fbbf24" stroke-opacity="0.45"/>
+  <circle cx="378" cy="142" r="16" fill="url(#amber)"/>
+  <circle cx="378" cy="142" r="6" fill="#0f172a"/>
+  <text x="406" y="147" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Dagslysstyring</text>
+  <text x="362" y="176" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Lux / solindstråling + solhøjde</text>
+  <text x="362" y="196" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Værdi- og tids-hysterese (ingen blink)</text>
+  <text x="362" y="216" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Tænder automatisk når mørket falder på</text>
+
+  <!-- Arrow 2 -->
+  <path d="M620 177h18" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+  <path d="M633 171l7 6-7 6" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+  <!-- Pillar 3: Ambient-lys -->
+  <rect x="644" y="110" width="268" height="134" rx="12" fill="#0f172a" fill-opacity="0.7" stroke="#a78bfa" stroke-opacity="0.45"/>
+  <circle cx="676" cy="142" r="16" fill="url(#violet)"/>
+  <path d="M679 134a8 8 0 1 0 5 14 7 7 0 1 1-5-14z" fill="#0f172a"/>
+  <text x="704" y="147" font-family="system-ui, sans-serif" font-size="16" font-weight="600" fill="#f8fafc">Ambient-lysprofil</text>
+  <text x="660" y="176" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Aften- &amp; nat-scener pr. rum</text>
+  <text x="660" y="196" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Respekterer override, ferie &amp; fravær</text>
+  <text x="660" y="216" font-family="system-ui, sans-serif" font-size="12.5" fill="#cbd5e1">• Beskytter RGB mod Adaptive Lighting</text>
+</svg>
